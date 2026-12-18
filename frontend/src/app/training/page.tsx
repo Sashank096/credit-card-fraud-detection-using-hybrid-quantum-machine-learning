@@ -24,7 +24,7 @@ export default function TrainingPage(){
  const [dataset,setDataset]=useState<DatasetStatus|null>(null);
  const [selectedModels,setSelectedModels]=useState<ModelName[]>(["logistic_regression"]);
  const [quantum,setQuantum]=useState(false);
- const [samples,setSamples]=useState(100);
+ const [samples,setSamples]=useState(20);
  const [error,setError]=useState("");
  const [apiError,setApiError]=useState("");
  const [submitting,setSubmitting]=useState(false);
@@ -65,7 +65,7 @@ export default function TrainingPage(){
     models:selectedModels,
     quantum,
     quantum_training_samples:samples,
-    quantum_max_iterations:10,
+    quantum_max_iterations:1,
    });
    setStatus(current=>current?{...current,status:"running",error:null}:current);
   }catch(requestError){
@@ -90,6 +90,9 @@ export default function TrainingPage(){
    Dataset ready: {dataset.rows.toLocaleString()} rows{dataset.filename?` (${dataset.filename})`:""}
    {dataset.filename==="sample_creditcard_100.csv"&&<span className="muted" style={{display:"block",marginTop:5}}>Bundled synthetic demo data is active. Upload your own CSV on the <a href="/dataset" style={{color:"#3157a4",textDecoration:"underline"}}>Dataset page</a> to use your data instead.</span>}
   </div>}
+  {running&&<div role="status" className="surface" style={{padding:12,marginTop:12,background:"#eef4ff",fontSize:13}}>
+   Training is still in progress{status?.current_model?` (${status.current_model})`:""}. VQC simulation can take several minutes on free hosting; wait for this status to finish before starting another run.
+  </div>}
   <div style={{display:"grid",gridTemplateColumns:"1.2fr 1fr",gap:12,marginTop:18}}>
    <div className="surface" style={{padding:20}}>
     <h2 style={{fontSize:16,margin:"0 0 8px"}}>Classical models</h2>
@@ -105,10 +108,10 @@ export default function TrainingPage(){
      <input type="checkbox" checked={quantum} onChange={event=>setQuantum(event.target.checked)} disabled={running||submitting}/>
      Include VQC
     </label>
-    <p className="muted" style={{fontSize:12,lineHeight:1.5}}>VQC simulation is compute-intensive and may exceed the free service’s memory or execution capacity. Start with a classical model.</p>
+    <p className="muted" style={{fontSize:12,lineHeight:1.5}}>VQC simulation is compute-intensive and may take several minutes on free hosting. Its demo settings are kept small; start with Logistic Regression for the fastest result.</p>
     <label style={{display:"block",marginTop:16,fontSize:13}}>VQC training subset
      <select value={samples} onChange={event=>setSamples(Number(event.target.value))} disabled={running||submitting} style={{display:"block",width:"100%",padding:9,marginTop:6,border:"1px solid #d7dde7",borderRadius:5}}>
-      <option value={100}>100 samples</option><option value={200}>200 samples</option><option value={500}>500 samples</option><option value={1000}>1,000 samples</option>
+      <option value={20}>20 samples (fast demo)</option><option value={40}>40 samples</option><option value={60}>60 samples</option>
      </select>
     </label>
    </div>
