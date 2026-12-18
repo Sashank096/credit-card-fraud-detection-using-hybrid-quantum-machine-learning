@@ -1,4 +1,4 @@
-# Credit Card Fraud Detection Using Hybrid Quantum Machine Learning
+# Credit Card Fraud Detection Using Hybrid Quantum Machine  Learning
 
 A local full-stack research application comparing Logistic Regression, Random Forest, Support Vector Machine, and a genuine four-qubit Variational Quantum Classifier on the European Credit Card Fraud Detection dataset.
 
