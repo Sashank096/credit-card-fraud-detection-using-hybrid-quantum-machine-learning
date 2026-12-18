@@ -27,7 +27,7 @@ artifacts/ Generated fitted preprocessing and model objects
 
 ## Dataset setup
 
-Download `creditcard.csv` from [Kaggle](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud), place it in `data/`, or upload it through the Dataset page. Required columns are `Time`, `V1` through `V28`, `Amount`, and `Class`. The project does not download or fabricate the dataset.
+Download `creditcard.csv` from [Kaggle](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud), place it in `data/`, or upload it through the Dataset page. Required columns are `Time`, `V1` through `V28`, `Amount`, and `Class`. The backend also includes a 100-row synthetic demo dataset that it loads automatically when no uploaded dataset is available; this is only for testing the workflow, not real-world model evaluation.
 
 ## Local installation: Windows PowerShell
 
@@ -105,12 +105,12 @@ npm run build
 3. Do not place secrets in this public variable.
 4. Configure CORS with the frontend origin.
 5. Deploy heavy quantum workloads to a separate Python service such as Render or a dedicated VM.
-6. Upload the dataset or provision it only on the backend service; never commit it.
+6. Upload your real dataset or provision it only on the backend service; never commit it. The bundled synthetic dataset is for workflow testing only.
 7. Run `npm run build` before deployment.
 
 Vercel Python support and package limits change. Qiskit and the VQC workload must be tested against the selected runtime. A Next.js frontend plus a separately hosted FastAPI backend is the recommended default.
 
-The repository includes a Render Blueprint for a free single-worker FastAPI backend. Configure `NEXT_PUBLIC_API_BASE_URL` in Vercel to the deployed Render API URL. Render Free has an ephemeral filesystem and sleeps when idle, so uploaded datasets and trained artifacts must be uploaded/regenerated after a restart. Upgrade the backend and attach a persistent disk if those artifacts need to survive restarts. See [backend/README.md](./backend/README.md).
+The repository includes a Render Blueprint for a free single-worker FastAPI backend. Configure `NEXT_PUBLIC_API_BASE_URL` in Vercel to the deployed Render API URL. Render Free has an ephemeral filesystem and sleeps when idle, so uploaded datasets and trained artifacts are lost after a restart; the bundled synthetic demo dataset is used if no uploaded dataset is available. Upgrade the backend and attach a persistent disk if uploaded data and trained artifacts need to survive restarts. See [backend/README.md](./backend/README.md).
 
 ## Git policy
 
@@ -118,7 +118,7 @@ This project leaves every change uncommitted. The human project owner must revie
 
 ## Limitations
 
-- The real Kaggle dataset is not bundled or assumed present.
+- The real Kaggle dataset is not bundled or assumed present; the synthetic demo is only for workflow testing.
 - VQC speed and metric quality depend on the selected training subset.
 - Simulation does not demonstrate an advantage over classical models.
 - Uploaded data is held in memory/process storage and is not durable without external storage.

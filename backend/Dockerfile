@@ -10,6 +10,7 @@ RUN python -m pip install --no-cache-dir --upgrade pip \
     && python -m pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
+COPY sample_data ./sample_data
 RUN mkdir -p /srv/project/data /srv/project/artifacts
 
 EXPOSE 8000

@@ -4,7 +4,7 @@ import {useEffect,useState} from "react";
 import {apiGet,apiPost} from "@/lib/api";
 
 type ModelName="logistic_regression"|"random_forest"|"svm";
-type DatasetStatus={available:boolean;rows:number};
+type DatasetStatus={available:boolean;filename?:string|null;rows:number};
 type TrainingStatus={
  status:string;
  error:string|null;
@@ -87,7 +87,8 @@ export default function TrainingPage(){
    Render Free clears uploads when the backend restarts.
   </div>}
   {dataset?.available&&<div className="surface" style={{padding:12,marginTop:14,fontSize:13}}>
-   Dataset ready: {dataset.rows.toLocaleString()} rows
+   Dataset ready: {dataset.rows.toLocaleString()} rows{dataset.filename?` (${dataset.filename})`:""}
+   {dataset.filename==="sample_creditcard_100.csv"&&<span className="muted" style={{display:"block",marginTop:5}}>Bundled synthetic demo data is active. Upload your own CSV on the <a href="/dataset" style={{color:"#3157a4",textDecoration:"underline"}}>Dataset page</a> to use your data instead.</span>}
   </div>}
   <div style={{display:"grid",gridTemplateColumns:"1.2fr 1fr",gap:12,marginTop:18}}>
    <div className="surface" style={{padding:20}}>

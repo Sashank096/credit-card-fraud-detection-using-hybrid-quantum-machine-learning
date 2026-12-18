@@ -25,6 +25,8 @@ Duplicate rows are reported in the dataset summary and retained. The API does no
 
 Uploads are size-limited, streamed to a temporary file, parsed and validated before replacing the current dataset. Invalid uploads leave the previous dataset unchanged.
 
+The backend includes a 100-row synthetic demo CSV (`sample_data/sample_creditcard_100.csv`). When no uploaded dataset is present, the API loads this sample automatically so training can be tried without uploading first. It contains 90 legitimate and 10 synthetic fraud rows; it is not real transaction data and should only be used to test the workflow. A valid uploaded or persisted `data/creditcard.csv` takes precedence.
+
 ## Training and metrics
 
 `POST /api/models/train` accepts a model list, optional VQC selection, quantum subset size, optimizer iteration limit, and test-set fraction. The API returns `202 Accepted`; poll `GET /api/models/status` for the current model and completion state. Training uses a stratified split with seed 42. Every model's metrics are calculated on the same held-out test rows. A failed model is reported separately without hiding successful model results.
@@ -52,7 +54,7 @@ Prediction input must contain all 30 feature values. `Class` is the target and i
 
 `DATA_DIR`, `ARTIFACT_DIR`, and `DATASET_PATH` are defined in `app/config.py`. The default local layout stores the CSV in the project `data/` directory and generated preprocessors/models/results under `artifacts/`. These are ignored by Git.
 
-The repository includes a Render Blueprint in `render.yaml`. It creates a free Docker web service and sets the Vercel origin for CORS. Create a Blueprint Instance from the GitHub repository to deploy it. Render's Free plan has 512 MB RAM, spins down after 15 minutes idle, and has ephemeral storage. Uploaded datasets and trained models/results are lost on service restarts, spins down, and redeploys. The free instance is for demonstrating API integration, not reliable dataset/model persistence. Re-upload the CSV and retrain after a restart.
+The repository includes a Render Blueprint in `render.yaml`. It creates a free Docker web service and sets the Vercel origin for CORS. Create a Blueprint Instance from the GitHub repository to deploy it. Render's Free plan has 512 MB RAM, spins down after 15 minutes idle, and has ephemeral storage. Uploaded datasets and trained models/results are lost on service restarts, spins down, and redeploys; if no upload remains, the bundled synthetic demo dataset becomes active. The free instance is for demonstrating API integration, not reliable dataset/model persistence. Re-upload your own CSV and retrain after a restart if you need your own data.
 
 For ongoing dataset and artifact persistence, upgrade to a paid service and attach a persistent disk mounted at `/srv/project/data` and `/srv/project/artifacts`. Render disks are charged separately. The Dockerfile runs one Uvicorn worker. Do not scale this in-process background-job design across multiple workers or serverless instances. Use a queue (for example Redis plus Celery/RQ) and shared object storage for multi-instance production. The VQC and full Kaggle dataset are not suitable for Vercel functions.
 
@@ -70,4 +72,4 @@ Never store API keys or secrets in `NEXT_PUBLIC_*` variables. This backend curre
 python -m pytest -q
 ```
 
-Tests use small deterministic generated datasets; they do not bundle or require the Kaggle dataset. A tiny VQC test performs actual Qiskit Aer circuit simulation and model fitting.
+Tests use small deterministic datasets and verify the bundled demo fallback; they do not require the Kaggle dataset. A tiny VQC test performs actual Qiskit Aer circuit simulation and model fitting.

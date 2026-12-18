@@ -1,4 +1,5 @@
 import time
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -16,6 +17,11 @@ def isolate_backend_state(monkeypatch, tmp_path):
     if main.TRAINING_LOCK.locked():
         pytest.fail("A previous test left a training job running")
     monkeypatch.setattr(main, "DATASET_PATH", tmp_path / "data" / "creditcard.csv")
+    monkeypatch.setattr(
+        main,
+        "SAMPLE_DATASET_PATH",
+        tmp_path / "sample_data" / "sample_creditcard_100.csv",
+    )
     monkeypatch.setattr(main, "ARTIFACT_DIR", tmp_path / "artifacts")
     with main.STATE_LOCK:
         main.STATE.update(
@@ -82,6 +88,30 @@ def test_unloaded_dataset_status():
     response = client.get("/api/dataset/status")
     assert response.status_code == 200
     assert response.json()["available"] is False
+
+
+def test_bundled_sample_is_available_for_training_without_upload(monkeypatch):
+    sample_path = (
+        Path(__file__).resolve().parents[1]
+        / "sample_data"
+        / "sample_creditcard_100.csv"
+    )
+    monkeypatch.setattr(main, "SAMPLE_DATASET_PATH", sample_path)
+
+    dataset_status = client.get("/api/dataset/status")
+    assert dataset_status.status_code == 200
+    assert dataset_status.json()["available"] is True
+    assert dataset_status.json()["filename"] == "sample_creditcard_100.csv"
+    assert dataset_status.json()["rows"] == 100
+    assert dataset_status.json()["legitimate"] == 90
+    assert dataset_status.json()["fraud"] == 10
+
+    response = client.post(
+        "/api/models/train",
+        json={"models": ["logistic_regression"]},
+    )
+    assert response.status_code == 202
+    assert wait_for_training()["status"] == "completed"
 
 
 def test_upload_validation_and_summary():

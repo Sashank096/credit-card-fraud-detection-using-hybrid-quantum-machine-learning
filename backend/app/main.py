@@ -14,7 +14,13 @@ import pandas as pd
 from fastapi import FastAPI, File, HTTPException, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.config import ARTIFACT_DIR, DATASET_PATH, MAX_UPLOAD_MB, SEED
+from app.config import (
+    ARTIFACT_DIR,
+    DATASET_PATH,
+    MAX_UPLOAD_MB,
+    SAMPLE_DATASET_PATH,
+    SEED,
+)
 from app.ml.classical_models import create_model
 from app.ml.evaluation import evaluate_model
 from app.ml.feature_reduction import (
@@ -78,11 +84,14 @@ def _load_dataset() -> pd.DataFrame | None:
         if STATE["dataset"] is not None:
             return STATE["dataset"]
 
-    if not DATASET_PATH.is_file():
+    dataset_path = (
+        DATASET_PATH if DATASET_PATH.is_file() else SAMPLE_DATASET_PATH
+    )
+    if not dataset_path.is_file():
         return None
 
     try:
-        dataset = pd.read_csv(DATASET_PATH)
+        dataset = pd.read_csv(dataset_path)
     except (OSError, UnicodeError, pd.errors.ParserError) as exc:
         logger.exception("Could not read the configured dataset")
         raise HTTPException(
@@ -98,8 +107,14 @@ def _load_dataset() -> pd.DataFrame | None:
         )
     with STATE_LOCK:
         STATE["dataset"] = dataset
-        STATE["dataset_filename"] = DATASET_PATH.name
+        STATE["dataset_filename"] = dataset_path.name
         STATE["dataset_fingerprint"] = dataset_fingerprint(dataset)
+    if dataset_path == SAMPLE_DATASET_PATH:
+        logger.info(
+            "Loaded bundled synthetic sample dataset: %s (%d rows)",
+            dataset_path.name,
+            len(dataset),
+        )
     return dataset
 
 
