@@ -13,7 +13,7 @@ function exampleFeatures():string{
 export default function PredictionPage(){
  const [models,setModels]=useState<string[]>([]);
  const [model,setModel]=useState("logistic_regression");
- const [raw,setRaw]=useState("");
+ const [raw,setRaw]=useState(exampleFeatures());
  const [result,setResult]=useState<PredictionResult|null>(null);
  const [error,setError]=useState("");
  const [loading,setLoading]=useState(false);
@@ -52,7 +52,9 @@ export default function PredictionPage(){
   <h1 className="page-title">Transaction prediction</h1>
   <p className="muted">Experimental classification only — not a bank approval system</p>
   <div className="surface" style={{padding:12,marginTop:14,fontSize:13,color:"#667085"}}>
-   Upload the Kaggle dataset and train a model first. Enter all 30 features: Time, V1–V28, and Amount. Do not include Class.
+   {models.length
+    ?<>Model ready: {model}. Enter all 30 features (Time, V1–V28, and Amount); do not include Class. The prefilled zeros are only a valid template—replace them with transaction values for a meaningful test.</>
+    :<>A trained model is required before prediction. Open the <a href="/training" style={{color:"#3157a4",textDecoration:"underline"}}>Training page</a> and train a model first. The backend provides a small synthetic demo dataset if no upload is available.</>}
   </div>
   <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginTop:12}}>
    <div className="surface" style={{padding:20}}>
@@ -62,7 +64,7 @@ export default function PredictionPage(){
      </select>
     </label>
     <label style={{display:"block",marginTop:14,fontSize:13}}>Transaction features JSON
-     <textarea value={raw} onChange={event=>setRaw(event.target.value)} placeholder='{"Time":0,"V1":0,"V2":0,...,"V28":0,"Amount":0}' style={{display:"block",width:"100%",height:240,resize:"vertical",padding:10,marginTop:6,border:"1px solid #d7dde7",borderRadius:5,fontFamily:"monospace",fontSize:12}}/>
+     <textarea value={raw} onChange={event=>setRaw(event.target.value)} style={{display:"block",width:"100%",height:240,resize:"vertical",padding:10,marginTop:6,border:"1px solid #d7dde7",borderRadius:5,fontFamily:"monospace",fontSize:12}}/>
     </label>
     <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:12}}>
      <button onClick={()=>{setRaw(exampleFeatures());setError("")}} style={{border:"1px solid #cfd6e1",borderRadius:5,padding:"9px 12px",background:"#fff",color:"#172033"}}>Insert feature template</button>
