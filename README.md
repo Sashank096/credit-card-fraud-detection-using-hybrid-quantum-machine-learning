@@ -68,6 +68,8 @@ Open `http://localhost:3000`.
 
 Training runs in a background thread and must not be started through an execution-limited synchronous serverless request.
 
+The backend API contract, upload behavior, artifact persistence, deployment constraints, and additional setup steps are documented in [backend/README.md](./backend/README.md).
+
 ## Classical models
 
 - Logistic Regression: balanced class weights and scaling.
@@ -107,6 +109,8 @@ npm run build
 7. Run `npm run build` before deployment.
 
 Vercel Python support and package limits change. Qiskit and the VQC workload must be tested against the selected runtime. A Next.js frontend plus a separately hosted FastAPI backend is the recommended default.
+
+The backend includes a single-worker Docker image for a persistent Python host. Configure `CORS_ORIGINS` there and `NEXT_PUBLIC_API_BASE_URL` in Vercel. This is not a Vercel-only deployment: the backend needs a separate host and persistent storage for uploaded datasets and trained artifacts.
 
 ## Git policy
 
