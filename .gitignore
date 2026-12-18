@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+.next/
+.vercel/
+*.pyc
+.env*
+!.env.example
+data/*.csv
+artifacts/*
+!artifacts/README.md

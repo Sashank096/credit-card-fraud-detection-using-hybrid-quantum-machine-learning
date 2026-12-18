@@ -1,0 +1,6 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { LayoutDashboard,Database,BrainCircuit,ChartNoAxesCombined,ScanLine,Atom,Info,Shield } from "lucide-react";
+const items=[["Dashboard","/",LayoutDashboard],["Dataset","/dataset",Database],["Training","/training",BrainCircuit],["Comparison","/comparison",ChartNoAxesCombined],["Prediction","/prediction",ScanLine],["Quantum","/quantum",Atom],["About","/about",Info]] as const;
+export default function AppShell({children}:{children:React.ReactNode}){const pathname=usePathname();return <div style={{display:"flex",minHeight:"100vh"}}><aside style={{width:220,background:"#0b1f3a",color:"#fff",padding:"20px 12px",position:"fixed",height:"100vh"}}><div style={{display:"flex",alignItems:"center",gap:10,padding:"4px 8px 24px",fontWeight:700}}><Shield size={21}/><span>Fraud Intelligence</span></div><nav style={{display:"flex",flexDirection:"column",gap:3}}>{items.map(([label,href,Icon])=>{const active=pathname===href;return <Link key={href} href={href} style={{display:"flex",alignItems:"center",gap:10,padding:"10px 11px",borderRadius:5,fontSize:14,background:active?"#17365f":"transparent",color:active?"#fff":"#c4cddd"}}><Icon size={17}/>{label}</Link>})}</nav></aside><main style={{marginLeft:220,width:"calc(100% - 220px)",padding:"28px 32px"}}>{children}</main></div>}

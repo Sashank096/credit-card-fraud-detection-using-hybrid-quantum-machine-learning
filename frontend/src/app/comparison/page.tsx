@@ -1,0 +1,14 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+"use client";
+import {useEffect,useState} from "react";
+import {apiGet} from "@/lib/api";
+import {BarChart,Bar,XAxis,YAxis,Tooltip,ResponsiveContainer} from "recharts";
+export default function ComparisonPage(){
+ const [results,setResults]=useState<any>({});const [error,setError]=useState("");
+ useEffect(()=>{apiGet<any>("/api/models/results").then(d=>setResults(d.results)).catch(e=>setError(e.message))},[]);
+ const rows=Object.entries(results).map(([name,v]:any)=>({name:name==="vqc"?"VQC":name.replace("_"," "),precision:v[1]?.precision??v.precision,recall:v.recall,f1:v.f1,pr:v.pr_auc,accuracy:v.accuracy}));
+ return <div className="page"><h1 className="page-title">Model comparison</h1><p className="muted">Ranking is based on fraud recall, then PR-AUC</p>
+ {error&&<div className="surface" style={{padding:18,marginTop:18,color:"#667085"}}>{error}</div>}
+ {rows.length>0&&<><div className="surface" style={{overflowX:"auto",marginTop:18}}><table style={{width:"100%",borderCollapse:"collapse",fontSize:13}}><thead><tr>{["Model","Accuracy","Precision","Recall","F1","PR-AUC","ROC-AUC","Train ms","Predict ms"].map(h=><th key={h} style={{textAlign:"left",borderBottom:"1px solid #e5e9ef",padding:12}}>{h}</th>)}</tr></thead><tbody>{rows.sort((a,b)=>(b.recall-a.recall)||(b.pr-a.pr)).map(r=><tr key={r.name}><td style={{padding:12,borderBottom:"1px solid #edf0f4",fontWeight:600}}>{r.name}</td><td style={{padding:12,borderBottom:"1px solid #edf0f4"}}>{r.accuracy?.toFixed(4)}</td><td style={{padding:12,borderBottom:"1px solid #edf0f4"}}>{r.precision?.toFixed(4)}</td><td style={{padding:12,borderBottom:"1px solid #edf0f4"}}>{r.recall?.toFixed(4)}</td><td style={{padding:12,borderBottom:"1px solid #edf0f4"}}>{r.f1?.toFixed(4)}</td><td style={{padding:12,borderBottom:"1px solid #edf0f4"}}>{r.pr?.toFixed(4)??"Unavailable"}</td><td style={{padding:12,borderBottom:"1px solid #edf0f4"}}>{(results[r.name==="VQC"?"vqc":r.name.toLowerCase().replace(" ","_")]?.roc_auc)?.toFixed(4)??"—"}</td><td style={{padding:12,borderBottom:"1px solid #edf0f4"}}>{Math.round(results[r.name==="VQC"?"vqc":r.name.toLowerCase().replace(" ","_")]?.training_duration_ms||0)}</td><td style={{padding:12,borderBottom:"1px solid #edf0f4"}}>{Math.round(results[r.name==="VQC"?"vqc":r.name.toLowerCase().replace(" ","_")]?.prediction_duration_ms||0)}</td></tr>)}</tbody></table></div><div className="surface" style={{height:330,padding:20,marginTop:12}}><h2 style={{fontSize:16,margin:"0 0 12px"}}>Fraud recall comparison</h2><ResponsiveContainer width="100%" height="85%"><BarChart data={rows}><XAxis dataKey="name" tick={{fontSize:11}}/><YAxis domain={[0,1]} tick={{fontSize:11}}/><Tooltip/><Bar dataKey="recall" fill="#3157a4" radius={[3,3,0,0]}/></BarChart></ResponsiveContainer></div></>}
+ </div>
+}
