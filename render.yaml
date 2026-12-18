@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: credit-card-fraud-api
+    runtime: docker
+    plan: free
+    branch: master
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    envVars:
+      - key: CORS_ORIGINS
+        value: https://credit-card-fraud-qml.vercel.app

@@ -110,7 +110,7 @@ npm run build
 
 Vercel Python support and package limits change. Qiskit and the VQC workload must be tested against the selected runtime. A Next.js frontend plus a separately hosted FastAPI backend is the recommended default.
 
-The backend includes a single-worker Docker image for a persistent Python host. Configure `CORS_ORIGINS` there and `NEXT_PUBLIC_API_BASE_URL` in Vercel. This is not a Vercel-only deployment: the backend needs a separate host and persistent storage for uploaded datasets and trained artifacts.
+The repository includes a Render Blueprint for a free single-worker FastAPI backend. Configure `NEXT_PUBLIC_API_BASE_URL` in Vercel to the deployed Render API URL. Render Free has an ephemeral filesystem and sleeps when idle, so uploaded datasets and trained artifacts must be uploaded/regenerated after a restart. Upgrade the backend and attach a persistent disk if those artifacts need to survive restarts. See [backend/README.md](./backend/README.md).
 
 ## Git policy
 

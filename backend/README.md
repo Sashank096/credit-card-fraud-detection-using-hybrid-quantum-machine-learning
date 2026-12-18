@@ -52,7 +52,9 @@ Prediction input must contain all 30 feature values. `Class` is the target and i
 
 `DATA_DIR`, `ARTIFACT_DIR`, and `DATASET_PATH` are defined in `app/config.py`. The default local layout stores the CSV in the project `data/` directory and generated preprocessors/models/results under `artifacts/`. These are ignored by Git.
 
-For a small single-instance deployment, the included Dockerfile runs one Uvicorn worker. Training state and upload files are process-local; persistent hosting needs a mounted durable volume. Do not scale this in-process background-job design across multiple workers or serverless instances. Use a queue (for example Redis plus Celery/RQ) and shared object storage for multi-instance production. The VQC and full Kaggle dataset are not suitable for Vercel functions.
+The repository includes a Render Blueprint in `render.yaml`. It creates a free Docker web service and sets the Vercel origin for CORS. Create a Blueprint Instance from the GitHub repository to deploy it. Render's Free plan has 512 MB RAM, spins down after 15 minutes idle, and has ephemeral storage. Uploaded datasets and trained models/results are lost on service restarts, spins down, and redeploys. The free instance is for demonstrating API integration, not reliable dataset/model persistence. Re-upload the CSV and retrain after a restart.
+
+For ongoing dataset and artifact persistence, upgrade to a paid service and attach a persistent disk mounted at `/srv/project/data` and `/srv/project/artifacts`. Render disks are charged separately. The Dockerfile runs one Uvicorn worker. Do not scale this in-process background-job design across multiple workers or serverless instances. Use a queue (for example Redis plus Celery/RQ) and shared object storage for multi-instance production. The VQC and full Kaggle dataset are not suitable for Vercel functions.
 
 Set `CORS_ORIGINS` to a comma-separated list of explicit frontend origins, for example:
 
