@@ -1,7 +1,7 @@
 # Credit Card Fraud Detection Using Hybrid Quantum Machine  Learning
 
 A local full-stack research application comparing Logistic Regression, Random Forest, Support Vector Machine, and a genuine four-qubit Variational Quantum Classifier on the European Credit Card Fraud Detection dataset.
-
+https://credit-card-fraud-qml.vercel.app/https://credit-card-fraud-qml.vercel.app/
 ## Problem statement
 
 The dataset contains highly imbalanced transaction classes. The application therefore emphasizes fraud recall, fraud precision, F1-score, PR-AUC, and confusion matrices instead of accuracy alone.
